@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>The Crystal Depths - Interactive Fiction</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <div class="storyline-selector" id="storylineSelector">
+            <div class="selector-content">
+                <h2>Choose Your Adventure</h2>
+                <div class="storyline-options">
+                    <div class="storyline-option" data-storyline="crystal_depths">
+                        <h3>The Crystal Depths</h3>
+                        <p>Explore ancient crystal caves as Kael the Explorer. Face magical creatures and uncover mystical secrets in the depths of the mountain.</p>
+                        <div class="storyline-stats">
+                            <span>⚔️ Combat Focus</span>
+                            <span>🔮 Magic System</span>
+                            <span>🏔️ Cave Setting</span>
+                        </div>
+                    </div>
+                    <div class="storyline-option" data-storyline="forest_adventure">
+                        <h3>The Enchanted Forest</h3>
+                        <p>Journey through mystical woodlands as Aria the Ranger. Encounter forest spirits and discover the secrets of nature's magic.</p>
+                        <div class="storyline-stats">
+                            <span>🏹 Archery Focus</span>
+                            <span>🌿 Nature Magic</span>
+                            <span>🌲 Forest Setting</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-container" id="gameContainer" style="display: none;">
+            <div class="story-panel">
+                <div class="story-header">
+                    <button id="backToSelector" class="back-btn">← Choose Different Story</button>
+                </div>
+                <div id="storyText" class="story-text"></div>
+                <div id="choices" class="choices"></div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="character-info">
+                    <h3 id="characterName">Kael the Explorer</h3>
+
+                    <div class="stat-bar">
+                        <div class="stat-label">
+                            <span>Health</span>
+                            <span id="healthValue">100/100</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div id="healthBar" class="stat-fill health-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-bar">
+                        <div class="stat-label">
+                            <span>Mana</span>
+                            <span id="manaValue">50/50</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div id="manaBar" class="stat-fill mana-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-bar">
+                        <div class="stat-label">
+                            <span>Stamina</span>
+                            <span id="staminaValue">75/75</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div id="staminaBar" class="stat-fill stamina-fill" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inventory">
+                    <h4>Inventory</h4>
+                    <div class="inventory-grid" id="inventoryGrid"></div>
+                </div>
+
+                <div class="equipment">
+                    <h4>Equipment</h4>
+                    <div id="equippedWeapon" class="equipped-item">Rusty Sword (+2 ATK)</div>
+                    <div id="equippedArmor" class="equipped-item">Leather Vest (+1 DEF)</div>
+                </div>
+
+                <div class="story-progress">
+                    <div class="progress-label">Story Progress</div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 5%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+
+        <script src="script.js"></script>
+    </body>
+</html>

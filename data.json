@@ -1,0 +1,308 @@
+{
+  "storylines": {
+    "crystal_depths": {
+      "title": "The Crystal Depths",
+      "characterName": "Kael the Explorer",
+      "initialStats": {
+        "health": 100,
+        "maxHealth": 100,
+        "mana": 50,
+        "maxMana": 50,
+        "stamina": 75,
+        "maxStamina": 75,
+        "attack": 5,
+        "defense": 3
+      },
+      "initialInventory": ["🗡️", "🧪", "🍞"],
+      "initialEquipment": {
+        "weapon": { "name": "Rusty Sword", "bonus": 2, "icon": "🗡️" },
+        "armor": { "name": "Leather Vest", "bonus": 1, "icon": "🛡️" }
+      },
+      "scenes": [
+        {
+          "id": 0,
+          "text": "The ancient crystal caves stretch endlessly before you, their walls pulsing with an otherworldly blue light. Your torch flickers nervously as you hear distant echoes of something moving in the depths. The map in your hand shows three possible paths deeper into the mountain.",
+          "choices": [
+            {
+              "text": "Take the narrow left passage that glows brighter",
+              "requirements": null,
+              "effects": { "stamina": -10, "flags": ["chose_light"] },
+              "nextScene": 1,
+              "skillCheck": null
+            },
+            {
+              "text": "Follow the wider right tunnel into darkness",
+              "requirements": null,
+              "effects": { "health": -5, "flags": ["chose_darkness"] },
+              "nextScene": 2,
+              "skillCheck": null
+            },
+            {
+              "text": "Use magic to illuminate the entire area first",
+              "requirements": { "mana": 15 },
+              "effects": { "mana": -15, "flags": ["used_magic_early"] },
+              "nextScene": 3,
+              "skillCheck": { "stat": "mana", "difficulty": 20 }
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "text": "dynamic:chose_light",
+          "dynamicText": {
+            "chose_light": "The glowing passage leads to a magnificent crystal formation that pulses with warm energy. Your stamina feels drained from the climb, but the magical ambiance is invigorating. The crystals seem to respond to your presence."
+          },
+          "choices": [
+            {
+              "text": "Approach the crystal formation carefully",
+              "requirements": null,
+              "effects": { "mana": 20 },
+              "nextScene": 4,
+              "skillCheck": null
+            },
+            {
+              "text": "Strike the crystal with your weapon",
+              "requirements": null,
+              "effects": { "inventory": ["💎"] },
+              "nextScene": 5,
+              "skillCheck": { "stat": "attack", "difficulty": 15 }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "text": "dynamic:chose_darkness",
+          "dynamicText": {
+            "chose_darkness": "The dark tunnel opens into a vast cavern where shadows dance unnaturally along the walls. You feel a chill that cuts deeper than the mountain air, and your torch reveals glowing eyes watching from the darkness. A shadow creature blocks your path."
+          },
+          "choices": [
+            {
+              "text": "Fight the shadow creature head-on",
+              "requirements": null,
+              "effects": { "health": -20, "stamina": -15 },
+              "nextScene": 6,
+              "skillCheck": { "stat": "attack", "difficulty": 18 }
+            },
+            {
+              "text": "Try to sneak past quietly",
+              "requirements": { "stamina": 20 },
+              "effects": { "stamina": -10 },
+              "nextScene": 7,
+              "skillCheck": { "stat": "stamina", "difficulty": 25 }
+            },
+            {
+              "text": "Use a healing potion before confronting it",
+              "requirements": { "inventory": "🧪" },
+              "effects": { "health": 25, "inventory": ["-🧪"] },
+              "nextScene": 6,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "text": "dynamic:used_magic_early",
+          "dynamicText": {
+            "used_magic_early": "Your magical light reveals the true scope of the cavern system - a massive underground network with passages leading in all directions. The magical energy you expended was worth it, as you can see a shimmering anomaly in the air near what appears to be an ancient chamber entrance."
+          },
+          "choices": [
+            {
+              "text": "Investigate the magical anomaly",
+              "requirements": null,
+              "effects": { "mana": 30, "flags": ["discovered_anomaly"] },
+              "nextScene": 8,
+              "skillCheck": null
+            },
+            {
+              "text": "Head directly to the chamber entrance",
+              "requirements": null,
+              "effects": { "stamina": -5 },
+              "nextScene": 9,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "text": "The crystal responds to your gentle touch, resonating with a harmonic frequency that fills the cavern with beautiful music. Ancient runes begin to glow along the walls, revealing a hidden passage that leads deeper into the mountain's heart.",
+          "choices": [
+            {
+              "text": "Follow the revealed passage",
+              "requirements": null,
+              "effects": { "flags": ["crystal_harmony"] },
+              "nextScene": 10,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "text": "Your weapon strikes the crystal with a resounding crack. Fragments of pure energy scatter across the cavern floor, and you quickly gather a valuable crystal shard. However, the noise echoes throughout the caves, and you hear something stirring in the distance.",
+          "choices": [
+            {
+              "text": "Prepare for whatever is coming",
+              "requirements": null,
+              "effects": { "stamina": -5 },
+              "nextScene": 11,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "text": "You engage the shadow creature in fierce combat. Your blade cuts through its ethereal form, but each strike drains your energy. The creature lets out an otherworldly shriek before dissolving into mist, leaving behind a strange dark essence.",
+          "choices": [
+            {
+              "text": "Collect the dark essence",
+              "requirements": null,
+              "effects": { "inventory": ["🌑"], "mana": 10 },
+              "nextScene": 12,
+              "skillCheck": null
+            },
+            {
+              "text": "Leave the essence and continue forward",
+              "requirements": null,
+              "effects": { "stamina": 10 },
+              "nextScene": 13,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "text": "You successfully sneak past the shadow creature, your footsteps silent on the cavern floor. As you move deeper into the tunnel, you discover an ancient altar covered in mysterious symbols that seem to pulse with their own inner light.",
+          "choices": [
+            {
+              "text": "Examine the altar closely",
+              "requirements": null,
+              "effects": { "flags": ["found_altar"] },
+              "nextScene": 14,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "text": "The magical anomaly reveals itself to be a tear in reality itself. Through it, you can see glimpses of other worlds and dimensions. The knowledge gained from this discovery fills you with arcane power, but also with a deep understanding of the dangers that lie ahead.",
+          "choices": [
+            {
+              "text": "Step through the dimensional tear",
+              "requirements": { "mana": 25 },
+              "effects": { "mana": -25, "flags": ["dimensional_traveler"] },
+              "nextScene": 15,
+              "skillCheck": { "stat": "mana", "difficulty": 30 }
+            },
+            {
+              "text": "Close the tear and continue normally",
+              "requirements": null,
+              "effects": { "mana": 15 },
+              "nextScene": 9,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "text": "You approach the ancient chamber entrance. Massive stone doors carved with intricate patterns stand before you, sealed by some unknown mechanism. The air here thrums with ancient power, and you sense that whatever lies beyond these doors will change your destiny forever.",
+          "choices": [
+            {
+              "text": "Try to force the doors open",
+              "requirements": { "stamina": 30 },
+              "effects": { "stamina": -20 },
+              "nextScene": 16,
+              "skillCheck": { "stat": "attack", "difficulty": 25 }
+            },
+            {
+              "text": "Search for a way to unlock the doors",
+              "requirements": null,
+              "effects": { "stamina": -10 },
+              "nextScene": 17,
+              "skillCheck": null
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "text": "The hidden passage leads to a chamber filled with floating crystals that sing in harmony. At the center stands an ancient pedestal holding a glowing orb. This is clearly a place of great power, and you sense that touching the orb will grant you incredible abilities.",
+          "choices": [
+            {
+              "text": "Touch the orb and claim its power",
+              "requirements": null,
+              "effects": { "mana": 50, "maxMana": 75, "flags": ["crystal_master"] },
+              "nextScene": 18,
+              "skillCheck": null
+            }
+          ]
+        }
+      ]
+    },
+    "forest_adventure": {
+      "title": "The Enchanted Forest",
+      "characterName": "Aria the Ranger",
+      "initialStats": {
+        "health": 80,
+        "maxHealth": 80,
+        "mana": 30,
+        "maxMana": 30,
+        "stamina": 100,
+        "maxStamina": 100,
+        "attack": 6,
+        "defense": 4
+      },
+      "initialInventory": ["🏹", "🍄", "🗝️"],
+      "initialEquipment": {
+        "weapon": { "name": "Elven Bow", "bonus": 3, "icon": "🏹" },
+        "armor": { "name": "Forest Cloak", "bonus": 2, "icon": "🧥" }
+      },
+      "scenes": [
+        {
+          "id": 0,
+          "text": "The ancient forest whispers secrets in the wind as you step onto the moss-covered path. Towering trees create a canopy so thick that only scattered beams of sunlight reach the forest floor. You hear the distant call of unknown creatures and notice three paths diverging ahead.",
+          "choices": [
+            {
+              "text": "Take the path marked with glowing mushrooms",
+              "requirements": null,
+              "effects": { "mana": 10, "flags": ["mushroom_path"] },
+              "nextScene": 1,
+              "skillCheck": null
+            },
+            {
+              "text": "Follow the stream that runs alongside the right path",
+              "requirements": null,
+              "effects": { "stamina": -5, "flags": ["stream_path"] },
+              "nextScene": 2,
+              "skillCheck": null
+            },
+            {
+              "text": "Climb the ancient oak to get a better view",
+              "requirements": { "stamina": 20 },
+              "effects": { "stamina": -15, "flags": ["tree_climb"] },
+              "nextScene": 3,
+              "skillCheck": { "stat": "stamina", "difficulty": 15 }
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "text": "The glowing mushrooms lead you to a fairy ring where tiny lights dance in the air. The magical energy here is palpable, and you feel your own magical abilities strengthening. A wise old owl perches on a nearby branch, watching you with intelligent eyes.",
+          "choices": [
+            {
+              "text": "Speak to the owl",
+              "requirements": null,
+              "effects": { "mana": 15, "flags": ["owl_friend"] },
+              "nextScene": 4,
+              "skillCheck": null
+            },
+            {
+              "text": "Step into the fairy ring",
+              "requirements": { "mana": 10 },
+              "effects": { "mana": -10, "inventory": ["✨"] },
+              "nextScene": 5,
+              "skillCheck": { "stat": "mana", "difficulty": 12 }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

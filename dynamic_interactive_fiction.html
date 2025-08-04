@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Crystal Depths - Interactive Fiction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #e8e8e8;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            min-height: 100vh;
+        }
+
+        .story-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: justify;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .story-text.typing {
+            overflow: hidden;
+            border-right: 2px solid #64ffda;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #64ffda; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .choice-btn:disabled {
+            background: linear-gradient(135deg, #555, #777);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .stats-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .character-info h3 {
+            color: #64ffda;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .stat-bar {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .stat-progress {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .health-fill { background: linear-gradient(90deg, #ff6b6b, #ee5a52); }
+        .mana-fill { background: linear-gradient(90deg, #4ecdc4, #44a08d); }
+        .stamina-fill { background: linear-gradient(90deg, #feca57, #ff9ff3); }
+
+        .inventory {
+            margin-top: 25px;
+        }
+
+        .inventory h4 {
+            color: #64ffda;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .inventory-slot {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .inventory-slot:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .inventory-slot.equipped {
+            border-color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .equipment {
+            margin-top: 20px;
+        }
+
+        .equipment h4 {
+            color: #64ffda;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .equipped-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .story-progress {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-label {
+            color: #64ffda;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #64ffda, #4ecdc4);
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            animation: floatUp 2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .choice-requirement {
+            font-size: 0.8em;
+            color: #ff6b6b;
+            margin-top: 5px;
+        }
+
+        .choice-success {
+            color: #4ecdc4;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .stats-panel {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="story-panel">
+            <div id="storyText" class="story-text"></div>
+            <div id="choices" class="choices"></div>
+        </div>
+        
+        <div class="stats-panel">
+            <div class="character-info">
+                <h3 id="characterName">Kael the Explorer</h3>
+                
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>Health</span>
+                        <span id="healthValue">100/100</span>
+                    </div>
+                    <div class="stat-progress">
+                        <div id="healthBar" class="stat-fill health-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>Mana</span>
+                        <span id="manaValue">50/50</span>
+                    </div>
+                    <div class="stat-progress">
+                        <div id="manaBar" class="stat-fill mana-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="stat-bar">
+                    <div class="stat-label">
+                        <span>Stamina</span>
+                        <span id="staminaValue">75/75</span>
+                    </div>
+                    <div class="stat-progress">
+                        <div id="staminaBar" class="stat-fill stamina-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="inventory">
+                <h4>Inventory</h4>
+                <div class="inventory-grid" id="inventoryGrid"></div>
+            </div>
+            
+            <div class="equipment">
+                <h4>Equipment</h4>
+                <div id="equippedWeapon" class="equipped-item">Rusty Sword (+2 ATK)</div>
+                <div id="equippedArmor" class="equipped-item">Leather Vest (+1 DEF)</div>
+            </div>
+            
+            <div class="story-progress">
+                <div class="progress-label">Story Progress</div>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 5%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        class InteractiveFiction {
+            constructor() {
+                this.gameState = {
+                    currentScene: 0,
+                    storyProgress: 0,
+                    playerStats: {
+                        health: 100,
+                        maxHealth: 100,
+                        mana: 50,
+                        maxMana: 50,
+                        stamina: 75,
+                        maxStamina: 75,
+                        attack: 5,
+                        defense: 3
+                    },
+                    inventory: ['🗡️', '🧪', '🍞'],
+                    equippedWeapon: { name: 'Rusty Sword', bonus: 2, icon: '🗡️' },
+                    equippedArmor: { name: 'Leather Vest', bonus: 1, icon: '🛡️' },
+                    flags: new Set(),
+                    encounterHistory: []
+                };
+
+                this.storyBeats = [
+                    {
+                        id: 0,
+                        text: "The ancient crystal caves stretch endlessly before you, their walls pulsing with an otherworldly blue light. Your torch flickers nervously as you hear distant echoes of something moving in the depths. The map in your hand shows three possible paths deeper into the mountain.",
+                        choices: [
+                            {
+                                text: "Take the narrow left passage that glows brighter",
+                                requirements: null,
+                                effects: { stamina: -10, flags: ['chose_light'] },
+                                nextScene: 1,
+                                skillCheck: null
+                            },
+                            {
+                                text: "Follow the wider right tunnel into darkness",
+                                requirements: null,
+                                effects: { health: -5, flags: ['chose_darkness'] },
+                                nextScene: 2,
+                                skillCheck: null
+                            },
+                            {
+                                text: "Use magic to illuminate the entire area first",
+                                requirements: { mana: 15 },
+                                effects: { mana: -15, flags: ['used_magic_early'] },
+                                nextScene: 3,
+                                skillCheck: { stat: 'mana', difficulty: 20 }
+                            }
+                        ]
+                    },
+                    {
+                        id: 1,
+                        text: this.generateDynamicText(1),
+                        choices: [
+                            {
+                                text: "Approach the crystal formation carefully",
+                                requirements: null,
+                                effects: { mana: 20 },
+                                nextScene: 4,
+                                skillCheck: null
+                            },
+                            {
+                                text: "Strike the crystal with your weapon",
+                                requirements: null,
+                                effects: { inventory: ['💎'] },
+                                nextScene: 5,
+                                skillCheck: { stat: 'attack', difficulty: 15 }
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        text: this.generateDynamicText(2),
+                        choices: [
+                            {
+                                text: "Fight the shadow creature head-on",
+                                requirements: null,
+                                effects: { health: -20, stamina: -15 },
+                                nextScene: 6,
+                                skillCheck: { stat: 'attack', difficulty: 18 }
+                            },
+                            {
+                                text: "Try to sneak past quietly",
+                                requirements: { stamina: 20 },
+                                effects: { stamina: -10 },
+                                nextScene: 7,
+                                skillCheck: { stat: 'stamina', difficulty: 25 }
+                            },
+                            {
+                                text: "Use a healing potion before confronting it",
+                                requirements: { inventory: '🧪' },
+                                effects: { health: 25, inventory: ['-🧪'] },
+                                nextScene: 6,
+                                skillCheck: null
+                            }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        text: this.generateDynamicText(3),
+                        choices: [
+                            {
+                                text: "Investigate the magical anomaly",
+                                requirements: null,
+                                effects: { mana: 30, flags: ['discovered_anomaly'] },
+                                nextScene: 8,
+                                skillCheck: null
+                            },
+                            {
+                                text: "Head directly to the chamber entrance",
+                                requirements: null,
+                                effects: { stamina: -5 },
+                                nextScene: 9,
+                                skillCheck: null
+                            }
+                        ]
+                    },
+                    // Additional scenes continue the fixed story...
+                    {
+                        id: 4,
+                        text: "The crystal responds to your gentle touch, resonating with a harmonic frequency that fills the cavern with beautiful music. Ancient runes begin to glow along the walls, revealing a hidden passage that leads deeper into the mountain's heart.",
+                        choices: [
+                            {
+                                text: "Follow the revealed passage",
+                                requirements: null,
+                                effects: { flags: ['crystal_harmony'] },
+                                nextScene: 10,
+                                skillCheck: null
+                            }
+                        ]
+                    }
+                ];
+
+                this.init();
+            }
+
+            generateDynamicText(sceneId) {
+                const { flags, playerStats } = this.gameState;
+                
+                switch(sceneId) {
+                    case 1:
+                        if (flags.has('chose_light')) {
+                            return "The glowing passage leads to a magnificent crystal formation that pulses with warm energy. Your stamina feels drained from the climb, but the magical ambiance is invigorating. The crystals seem to respond to your presence.";
+                        }
+                        break;
+                    case 2:
+                        if (flags.has('chose_darkness')) {
+                            return "The dark tunnel opens into a vast cavern where shadows dance unnaturally along the walls. You feel a chill that cuts deeper than the mountain air, and your torch reveals glowing eyes watching from the darkness. A shadow creature blocks your path.";
+                        }
+                        break;
+                    case 3:
+                        if (flags.has('used_magic_early')) {
+                            return "Your magical light reveals the true scope of the cavern system - a massive underground network with passages leading in all directions. The magical energy you expended was worth it, as you can see a shimmering anomaly in the air near what appears to be an ancient chamber entrance.";
+                        }
+                        break;
+                }
+                return "The story continues...";
+            }
+
+            init() {
+                this.updateDisplay();
+                this.loadScene(0);
+                this.renderInventory();
+            }
+
+            loadScene(sceneId) {
+                const scene = this.storyBeats.find(s => s.id === sceneId);
+                if (!scene) return;
+
+                this.gameState.currentScene = sceneId;
+                this.gameState.storyProgress = Math.min(100, (sceneId / this.storyBeats.length) * 100);
+
+                // Dynamic text generation based on game state
+                let storyText = scene.text;
+                if (typeof scene.text === 'function') {
+                    storyText = scene.text();
+                }
+
+                this.typewriterEffect(storyText);
+                this.renderChoices(scene.choices);
+                this.updateProgressBar();
+            }
+
+            typewriterEffect(text) {
+                const storyElement = document.getElementById('storyText');
+                storyElement.innerHTML = '';
+                
+                let index = 0;
+                const interval = setInterval(() => {
+                    storyElement.innerHTML += text[index];
+                    index++;
+                    
+                    if (index >= text.length) {
+                        clearInterval(interval);
+                    }
+                }, 30);
+            }
+
+            renderChoices(choices) {
+                const choicesElement = document.getElementById('choices');
+                choicesElement.innerHTML = '';
+
+                choices.forEach((choice, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-btn';
+                    button.innerHTML = choice.text;
+
+                    // Check requirements
+                    const canUse = this.checkRequirements(choice.requirements);
+                    
+                    if (!canUse.valid) {
+                        button.disabled = true;
+                        const requirement = document.createElement('div');
+                        requirement.className = 'choice-requirement';
+                        requirement.textContent = canUse.reason;
+                        button.appendChild(requirement);
+                    }
+
+                    button.addEventListener('click', () => {
+                        if (canUse.valid) {
+                            this.makeChoice(choice);
+                        }
+                    });
+
+                    choicesElement.appendChild(button);
+                });
+            }
+
+            checkRequirements(requirements) {
+                if (!requirements) return { valid: true };
+
+                for (const [stat, value] of Object.entries(requirements)) {
+                    if (stat === 'inventory') {
+                        if (!this.gameState.inventory.includes(value)) {
+                            return { valid: false, reason: `Requires: ${value}` };
+                        }
+                    } else if (this.gameState.playerStats[stat] < value) {
+                        return { valid: false, reason: `Requires ${value} ${stat.toUpperCase()}` };
+                    }
+                }
+
+                return { valid: true };
+            }
+
+            makeChoice(choice) {
+                // Apply effects
+                this.applyEffects(choice.effects);
+
+                // Perform skill check if required
+                if (choice.skillCheck) {
+                    this.performSkillCheck(choice.skillCheck);
+                }
+
+                // Add to encounter history for dynamic responses
+                this.gameState.encounterHistory.push({
+                    scene: this.gameState.currentScene,
+                    choice: choice.text,
+                    timestamp: Date.now()
+                });
+
+                // Load next scene
+                setTimeout(() => {
+                    this.loadScene(choice.nextScene);
+                }, 1000);
+            }
+
+            applyEffects(effects) {
+                if (!effects) return;
+
+                for (const [key, value] of Object.entries(effects)) {
+                    if (key === 'flags') {
+                        value.forEach(flag => this.gameState.flags.add(flag));
+                    } else if (key === 'inventory') {
+                        value.forEach(item => {
+                            if (item.startsWith('-')) {
+                                const itemToRemove = item.substring(1);
+                                const index = this.gameState.inventory.indexOf(itemToRemove);
+                                if (index > -1) {
+                                    this.gameState.inventory.splice(index, 1);
+                                }
+                            } else {
+                                this.gameState.inventory.push(item);
+                            }
+                        });
+                        this.renderInventory();
+                    } else if (this.gameState.playerStats.hasOwnProperty(key)) {
+                        this.gameState.playerStats[key] = Math.max(0, 
+                            Math.min(this.gameState.playerStats[key] + value, 
+                                    this.gameState.playerStats[`max${key.charAt(0).toUpperCase() + key.slice(1)}`] || 999));
+                        
+                        this.showFloatingText(value > 0 ? `+${value}` : `${value}`, key);
+                        this.updateDisplay();
+                    }
+                }
+            }
+
+            performSkillCheck(skillCheck) {
+                const { stat, difficulty } = skillCheck;
+                const playerStat = this.gameState.playerStats[stat];
+                const roll = Math.random() * 20 + playerStat;
+                
+                const success = roll >= difficulty;
+                const message = success ? 
+                    `Skill check passed! (${Math.floor(roll)} vs ${difficulty})` :
+                    `Skill check failed. (${Math.floor(roll)} vs ${difficulty})`;
+                
+                this.showNotification(message);
+                
+                return success;
+            }
+
+            showFloatingText(text, type) {
+                const statsPanel = document.querySelector('.stats-panel');
+                const floatingText = document.createElement('div');
+                floatingText.className = 'floating-text';
+                floatingText.textContent = text;
+                
+                const colors = {
+                    health: '#ff6b6b',
+                    mana: '#4ecdc4',
+                    stamina: '#feca57'
+                };
+                
+                floatingText.style.color = colors[type] || '#64ffda';
+                floatingText.style.left = Math.random() * 100 + 'px';
+                floatingText.style.top = Math.random() * 100 + 'px';
+                
+                statsPanel.appendChild(floatingText);
+                
+                setTimeout(() => {
+                    floatingText.remove();
+                }, 2000);
+            }
+
+            showNotification(message) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            renderInventory() {
+                const inventoryGrid = document.getElementById('inventoryGrid');
+                inventoryGrid.innerHTML = '';
+                
+                // Create 9 slots
+                for (let i = 0; i < 9; i++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'inventory-slot';
+                    
+                    if (this.gameState.inventory[i]) {
+                        slot.textContent = this.gameState.inventory[i];
+                        slot.addEventListener('click', () => {
+                            this.useItem(this.gameState.inventory[i], i);
+                        });
+                    }
+                    
+                    inventoryGrid.appendChild(slot);
+                }
+            }
+
+            useItem(item, index) {
+                switch(item) {
+                    case '🧪':
+                        this.gameState.playerStats.health = Math.min(
+                            this.gameState.playerStats.health + 25,
+                            this.gameState.playerStats.maxHealth
+                        );
+                        this.gameState.inventory.splice(index, 1);
+                        this.showNotification('Used Health Potion! +25 HP');
+                        break;
+                    case '🍞':
+                        this.gameState.playerStats.stamina = Math.min(
+                            this.gameState.playerStats.stamina + 20,
+                            this.gameState.playerStats.maxStamina
+                        );
+                        this.gameState.inventory.splice(index, 1);
+                        this.showNotification('Ate Bread! +20 Stamina');
+                        break;
+                    case '💎':
+                        this.showNotification('A mysterious crystal. It seems valuable...');
+                        break;
+                    default:
+                        this.showNotification(`You examine the ${item}`);
+                }
+                
+                this.updateDisplay();
+                this.renderInventory();
+            }
+
+            updateDisplay() {
+                const { playerStats } = this.gameState;
+                
+                // Update health
+                document.getElementById('healthValue').textContent = 
+                    `${playerStats.health}/${playerStats.maxHealth}`;
+                document.getElementById('healthBar').style.width = 
+                    `${(playerStats.health / playerStats.maxHealth) * 100}%`;
+                
+                // Update mana
+                document.getElementById('manaValue').textContent = 
+                    `${playerStats.mana}/${playerStats.maxMana}`;
+                document.getElementById('manaBar').style.width = 
+                    `${(playerStats.mana / playerStats.maxMana) * 100}%`;
+                
+                // Update stamina
+                document.getElementById('staminaValue').textContent = 
+                    `${playerStats.stamina}/${playerStats.maxStamina}`;
+                document.getElementById('staminaBar').style.width = 
+                    `${(playerStats.stamina / playerStats.maxStamina) * 100}%`;
+            }
+
+            updateProgressBar() {
+                document.getElementById('progressFill').style.width = 
+                    `${this.gameState.storyProgress}%`;
+            }
+        }
+
+        // Initialize the game
+        window.addEventListener('DOMContentLoaded', () => {
+            new InteractiveFiction();
+        });
+    </script>
+</body>
+</html>
